@@ -6,6 +6,10 @@ A 68-second product film rendered entirely from TypeScript: 2,041 frames in 4K a
 command. No video footage, no photographs and no After Effects project went into it. Every frame is a pure function of
 its number.
 
+https://github.com/user-attachments/assets/59dccba3-4e7b-48c8-849c-663abe29fb67
+
+The video is a 1080p copy. The build makes the film in 4K.
+
 Fork it and make it yours. If you are a coding agent, start with [AGENTS.md](AGENTS.md).
 
 It is a study: a shot-for-shot recreation in code of the film "Everything new in Google AI Studio", made to learn how that
