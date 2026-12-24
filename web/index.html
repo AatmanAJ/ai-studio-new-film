@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>ai-studio-new-film preview</title>
+    <link rel="stylesheet" href="./player.css" />
+  </head>
+  <body>
+    <canvas id="screen" width="1920" height="1080"></canvas>
+    <form id="controls">
+      <button id="play" type="button">Play</button>
+      <input id="scrub" type="range" min="0" step="1" value="0" aria-label="Frame" />
+      <output id="readout"></output>
+    </form>
+    <script type="module" src="./player.ts"></script>
+  </body>
+</html>

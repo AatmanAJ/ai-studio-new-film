@@ -1,0 +1,7 @@
+node_modules/
+out/
+.DS_Store
+
+# Music you may not be allowed to share: see audio/music/README.md
+audio/music/*
+!audio/music/README.md

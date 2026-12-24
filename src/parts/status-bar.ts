@@ -1,0 +1,41 @@
+/** What a phone shows along its top edge: the time, then signal and battery. */
+import { within, type Plane, type Vec2 } from "../engine/geometry.ts";
+import { parsePath, polygon, roundedRect, type Path } from "../engine/path.ts";
+import type { Stage } from "../engine/stage.ts";
+
+/** "9:30" in Roboto Medium (SIL Open Font License 1.1), 1000 units to the em: the only four characters the film needs. */
+const TIME: Path = parsePath(
+  "M149 -93H158Q225 -93 271 -111Q316 -128 343 -160Q370 -192 381 -235Q393 -278 393 -328V-451Q393 -494 384 -527Q375 -560 358 -582Q342 -604 321 -616Q300 -627 275 -627Q248 -627 227 -615Q206 -603 192 -582Q177 -561 170 -534Q162 -506 162 -475Q162 -446 169 -419Q176 -392 190 -371Q205 -349 226 -337Q248 -325 276 -325Q304 -325 327 -336Q350 -346 367 -364Q384 -382 393 -405Q403 -427 404 -451L449 -437Q449 -400 434 -364Q419 -328 392 -298Q364 -269 328 -251Q292 -234 251 -234Q200 -234 161 -253Q122 -272 97 -306Q71 -339 58 -382Q45 -425 45 -472Q45 -524 61 -569Q76 -613 106 -648Q136 -682 179 -701Q222 -721 276 -721Q333 -721 377 -698Q421 -676 450 -636Q480 -597 495 -544Q510 -492 510 -432V-391Q510 -328 499 -269Q488 -211 463 -161Q438 -112 397 -74Q356 -37 297 -17Q238 4 159 4H149Z"
+  + "M631 -59Q631 -86 649 -105Q667 -124 699 -124Q732 -124 750 -105Q768 -86 768 -59Q768 -31 750 -13Q732 6 699 6Q667 6 649 -13Q631 -31 631 -59ZM631 -475Q631 -502 649 -521Q668 -539 700 -539Q732 -539 750 -521Q769 -502 769 -475Q769 -447 750 -429Q732 -410 700 -410Q668 -410 649 -429Q631 -447 631 -475Z"
+  + "M1024 -409H1094Q1135 -409 1162 -423Q1189 -437 1203 -462Q1216 -487 1216 -519Q1216 -553 1204 -577Q1192 -601 1168 -614Q1144 -627 1107 -627Q1075 -627 1050 -615Q1025 -603 1010 -580Q995 -557 995 -526H878Q878 -583 907 -626Q937 -670 988 -696Q1040 -721 1105 -721Q1173 -721 1225 -698Q1276 -675 1305 -630Q1334 -585 1334 -519Q1334 -489 1320 -457Q1305 -426 1278 -401Q1250 -375 1208 -359Q1167 -343 1112 -343H1024ZM1024 -317V-381H1112Q1175 -381 1219 -367Q1263 -352 1291 -327Q1319 -301 1332 -268Q1345 -235 1345 -199Q1345 -149 1327 -110Q1309 -71 1276 -45Q1244 -18 1200 -4Q1156 10 1105 10Q1059 10 1017 -3Q975 -16 942 -41Q909 -66 889 -104Q870 -142 870 -192H988Q988 -160 1003 -136Q1018 -111 1045 -98Q1072 -84 1107 -84Q1144 -84 1171 -97Q1198 -110 1212 -136Q1227 -162 1227 -199Q1227 -240 1211 -266Q1195 -292 1165 -305Q1135 -317 1094 -317Z"
+  + "M1918 -415V-299Q1918 -215 1901 -157Q1885 -98 1854 -61Q1823 -24 1781 -7Q1738 10 1685 10Q1643 10 1607 -1Q1571 -12 1542 -35Q1514 -58 1493 -94Q1473 -130 1462 -181Q1451 -232 1451 -299V-415Q1451 -499 1468 -557Q1485 -615 1515 -651Q1546 -688 1589 -704Q1632 -721 1684 -721Q1726 -721 1762 -710Q1798 -700 1827 -677Q1856 -655 1876 -619Q1896 -583 1907 -533Q1918 -482 1918 -415ZM1800 -282V-432Q1800 -475 1795 -508Q1790 -540 1781 -563Q1771 -586 1757 -600Q1743 -614 1725 -621Q1706 -627 1684 -627Q1657 -627 1635 -617Q1614 -606 1599 -584Q1584 -561 1577 -523Q1569 -486 1569 -432V-282Q1569 -239 1574 -207Q1579 -174 1589 -151Q1598 -127 1612 -112Q1626 -98 1645 -91Q1663 -84 1685 -84Q1713 -84 1734 -95Q1756 -106 1770 -129Q1785 -153 1792 -191Q1800 -229 1800 -282Z",
+);
+const TIME_AT = { x: 24.35, y: 37.47, size: 14.25 };
+
+/** The icons, in the screen's own units on a screen 412 wide. */
+const WIFI: Path = parsePath("M341.8 30.7Q350.3 22.7 358.8 30.7L350.3 41Z");
+const CELL: Path = polygon([[373.5, 26.7], [373.5, 41], [359.5, 41]]);
+const BATTERY: Path = [...roundedRect(382.4, 26.5, 2.9, 2, 0.4), ...roundedRect(380, 27.8, 7.8, 6.6, [0.8, 0.8, 0, 0])];
+const CHARGE: Path = roundedRect(380, 34.4, 7.8, 7, [0, 0, 0.8, 0.8]);
+/** Opacity of the parts that are switched off: no wifi, half a battery. */
+const NO_WIFI = 0.094;
+const EMPTY = 0.29;
+
+/** Where a device puts the two ends of its status bar, to clear its own round corners. */
+export interface StatusLayout {
+  readonly scale: number;
+  readonly time: Vec2;
+  readonly icons: Vec2;
+}
+const EDGE_TO_EDGE: StatusLayout = { scale: 1, time: [0, 0], icons: [0, 0] };
+
+/** Draws on the plane of a screen 412 units wide. */
+export function drawStatusBar(stage: Stage, plane: Plane, color: string, { scale, time, icons } = EDGE_TO_EDGE): void {
+  const left = within(plane, ...time, scale);
+  const right = within(plane, ...icons, scale);
+  stage.fill(within(left, TIME_AT.x, TIME_AT.y, TIME_AT.size / 1000), TIME, color);
+  stage.fill(right, WIFI, color, NO_WIFI);
+  stage.fill(right, CELL, color);
+  stage.fill(right, BATTERY, color, EMPTY);
+  stage.fill(right, CHARGE, color);
+}
